@@ -1,0 +1,260 @@
+.detailProduct {
+  text-align: center;
+  width: 100%;
+
+  img {
+    object-fit: cover;
+    object-position: center center;
+    max-width: 28rem;
+    aspect-ratio: 1/1.1;
+  }
+  h6 {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    color: #b3b3b3;
+  }
+
+  .product {
+    .imageContainer {
+      position: relative;
+      display: inline-block;
+      width: 100%;
+      max-width: 440px;
+      margin: 0 auto 1.25rem;
+      text-align: center;
+
+      .floatingActions {
+        position: absolute;
+        top: 0.75rem;
+        right: 0.75rem;
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        pointer-events: none;
+        z-index: 3;
+
+        .iconButton {
+          pointer-events: auto;
+          width: 42px;
+          height: 42px;
+          border-radius: 50%;
+          background: rgba(255, 255, 255, 0.94);
+          backdrop-filter: blur(8px);
+          -webkit-backdrop-filter: blur(8px);
+          border: 1px solid rgba(229, 231, 235, 0.85);
+          color: #374151;
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          cursor: pointer;
+          box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+          transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+          padding: 0;
+
+          svg {
+            font-size: 1.15rem;
+            transition: transform 0.2s ease, color 0.2s ease;
+          }
+
+          &:hover {
+            background: #ffffff;
+            transform: translateY(-2px) scale(1.05);
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.12);
+            color: #111827;
+          }
+
+          &:active {
+            transform: translateY(0) scale(0.96);
+          }
+
+          &.favActive {
+            background: #ffffff;
+            border-color: #fecdd3;
+            color: #e11d48;
+
+            svg {
+              color: #e11d48;
+              transform: scale(1.15);
+            }
+
+            &:hover {
+              background: #fff1f2;
+              border-color: #fda4af;
+            }
+          }
+        }
+      }
+    }
+
+    .title {
+      .name,
+      .name_extend {
+        font-weight: 900;
+        font-size: 1.2rem;
+        text-transform: uppercase;
+      }
+
+      .price {
+        justify-content: center;
+        align-items: center;
+
+        > h5 {
+          font-size: 1rem;
+          color: #f91477;
+          font-weight: 600;
+        }
+      }
+    }
+
+    .quickActions {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.75rem;
+      margin: 0.85rem auto 1.25rem;
+      flex-wrap: wrap;
+
+      .actionPill {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.45rem;
+        padding: 0.45rem 1.1rem;
+        border-radius: 9999px;
+        border: 1px solid #e5e7eb;
+        background-color: #ffffff;
+        color: #4b5563;
+        font-size: 0.85rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+
+        &:hover {
+          background-color: #f9fafb;
+          border-color: #d1d5db;
+          color: #111827;
+          transform: translateY(-1px);
+          box-shadow: 0 3px 6px rgba(0, 0, 0, 0.08);
+        }
+
+        &:active {
+          transform: translateY(0);
+        }
+
+        svg {
+          font-size: 1.05rem;
+          transition: transform 0.2s ease, color 0.2s ease;
+        }
+
+        &.favActive {
+          border-color: #fecdd3;
+          background-color: #fff1f2;
+          color: #e11d48;
+
+          svg {
+            color: #e11d48;
+            transform: scale(1.15);
+          }
+        }
+      }
+    }
+
+    .description {
+      position: relative;
+      padding: 0.5rem;
+
+      button {
+        width: 95% !important;
+        background-color: #ffd814;
+        border: none;
+        color: black;
+        margin: 0.2rem 0;
+        -webkit-box-shadow: 0px 4px 5px 2px rgba(0, 0, 0, 0.19);
+        -moz-box-shadow: 0px 4px 5px 2px rgba(0, 0, 0, 0.19);
+        box-shadow: 0px 4px 5px 2px rgba(0, 0, 0, 0.19);
+      }
+
+      .whatsapp {
+        position: absolute;
+        top: -4rem;
+        right: 1rem;
+
+        margin: 0.5rem;
+        padding: 0.6rem;
+        background-color: #76be1e;
+        border-radius: 50%;
+        -webkit-box-shadow: 0px 4px 5px 2px rgba(0, 0, 0, 0.19);
+        -moz-box-shadow: 0px 4px 5px 2px rgba(0, 0, 0, 0.19);
+        box-shadow: 0px 4px 5px 2px rgba(0, 0, 0, 0.19);
+      }
+    }
+
+    .nucitaCartGroup {
+      display: inline-flex;
+      align-items: stretch;
+      border-radius: 8px;
+      overflow: hidden;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+      transition: transform 0.2s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+      border: 1px solid rgba(0, 0, 0, 0.08);
+
+      &:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 16px rgba(0, 0, 0, 0.15);
+      }
+
+      &:active {
+        transform: translateY(0);
+      }
+
+      .nucitaShareBtn {
+        background-color: #2563eb;
+        color: #ffffff;
+        border: none;
+        outline: none;
+        padding: 0.6rem 1.15rem;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: background-color 0.2s ease, color 0.2s ease;
+        border-right: 1px solid rgba(255, 255, 255, 0.25);
+
+        &:hover {
+          background-color: #1d4ed8;
+          color: #ffffff;
+        }
+
+        svg {
+          font-size: 1.05rem;
+        }
+      }
+
+      .nucitaCartBtn {
+        background-color: #ffd814;
+        color: #1f2937;
+        border: none;
+        outline: none;
+        padding: 0.6rem 1.45rem;
+        font-weight: 700;
+        font-size: 0.95rem;
+        cursor: pointer;
+        transition: background-color 0.2s ease;
+        white-space: nowrap;
+
+        &:hover:not(:disabled) {
+          background-color: #f7ca00;
+        }
+
+        &:disabled {
+          background-color: #9ca3af;
+          color: #ffffff;
+          cursor: not-allowed;
+        }
+      }
+    }
+  }
+
+}
+

@@ -1,0 +1,15 @@
+/**
+ * src/hooks/useCart.js
+ * Hook oficial para consumir el estado del carrito en toda la aplicación.
+ */
+
+import { useContext } from "react";
+import { CartContext } from "@/contexts/CartContext";
+
+export function useCart() {
+  const context = useContext(CartContext);
+  if (!context) {
+    throw new Error("useCart debe usarse dentro de un CartProvider");
+  }
+  return context;
+}

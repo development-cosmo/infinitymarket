@@ -1,0 +1,32 @@
+.list,
+.listProduct {
+  width: 100%;
+  padding: 0.5rem;
+
+  .category {
+    text-align: center;
+    margin-bottom: 1rem;
+
+    h2 {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: rgb(72, 0, 78);
+      text-transform: uppercase;
+    }
+  }
+
+  h4 {
+    background-color: #f91477;
+    margin-bottom: 1rem;
+    border-radius: 0.3rem;
+    text-transform: capitalize;
+    color: white; 
+    padding: 0.3rem;
+  }
+
+  .product {  
+    display: grid;
+    gap: 0.5rem;
+    grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr));
+  }
+}

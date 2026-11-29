@@ -1,0 +1,76 @@
+.list__product {
+  background-color: #ffffff;
+  border: 1px solid #d1d5db;
+  border-radius: 0.65rem;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.1);
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+
+  .badgeSoldout {
+    position: absolute;
+    top: 0.5rem;
+    right: 0.5rem;
+    background-color: rgba(220, 38, 38, 0.9);
+    color: #ffffff;
+    font-size: 0.72rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    padding: 0.2rem 0.55rem;
+    border-radius: 0.3rem;
+    z-index: 3;
+    letter-spacing: 0.5px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+  }
+
+  .imageWrapper {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    overflow: hidden;
+    background-color: #f1f5f9;
+    border-radius: 0.5rem 0.5rem 0 0;
+
+    img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center center;
+      border-radius: 0.5rem 0.5rem 0 0;
+      transition: transform 0.35s ease;
+    }
+
+    &:hover img {
+      transform: scale(1.04);
+    }
+  }
+
+  button {
+    background-color: #ffd814;
+    border: none;
+    color: #36404b;
+    margin: auto auto 0.5rem auto;
+    font-size: 0.9em;
+    font-weight: 700;
+    transition: opacity 0.2s ease;
+  }
+
+  h5 {
+    text-transform: none;
+    font-size: 0.88rem;
+    font-weight: 400;
+    color: #111827;
+    line-height: 1.3;
+    margin-bottom: 0.25rem;
+  }
+
+  .price {
+    label {
+      font-weight: 700;
+      font-size: 0.9rem;
+      color: #dc2626;
+    }
+  }
+}
