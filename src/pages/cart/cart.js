@@ -53,12 +53,14 @@ export default function CartPage() {
                     {cart.length} {cart.length === 1 ? "referencia" : "referencias"}
                   </span>
                 </div>
-                <div className={styles.totalBlock}>
-                  <span className={styles.totalLabel}>Total Estimado</span>
-                  <strong className={styles.totalAmount}>
-                    {formatCurrency(grandTotal)}
-                  </strong>
-                </div>
+                {Number(grandTotal || 0) > 0 && (
+                  <div className={styles.totalBlock}>
+                    <span className={styles.totalLabel}>Total Estimado</span>
+                    <strong className={styles.totalAmount}>
+                      {formatCurrency(grandTotal)}
+                    </strong>
+                  </div>
+                )}
               </div>
 
               <div className={styles.actionBlock}>

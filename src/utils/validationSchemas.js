@@ -21,14 +21,18 @@ export const customerGuestSchema = z.object({
     .trim()
     .min(7, "Ingrese un número de teléfono o celular válido (mínimo 7 dígitos)")
     .max(20, "Número de teléfono demasiado largo"),
+  department: z
+    .string({ required_error: "Seleccione su departamento" })
+    .trim()
+    .min(1, "Seleccione su departamento"),
+  city: z
+    .string({ required_error: "Seleccione su municipio" })
+    .trim()
+    .min(1, "Seleccione su municipio"),
   address: z
     .string({ required_error: "Ingrese su dirección de entrega" })
     .trim()
     .min(5, "Por favor ingrese la dirección de entrega completa (mínimo 5 caracteres)"),
-  city: z
-    .string({ required_error: "Seleccione o ingrese su ciudad" })
-    .trim()
-    .min(2, "Seleccione o ingrese su ciudad"),
   email: z
     .string()
     .trim()

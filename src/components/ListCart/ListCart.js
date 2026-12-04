@@ -77,9 +77,11 @@ export function ListCart(props) {
               {/* Fila inferior al 100% de ancho del card: Precio (izq), Cantidad (centro), Subtotal (der) */}
               <div className={styles.itemBottomRow}>
                 <div className={styles.unitPriceCol} style={{ display: "flex", alignItems: "baseline", gap: "0.35rem", flexWrap: "wrap" }}>
-                  <strong className={styles.unitPriceValue}>
-                    {formatCurrency(itemPrice)}
-                  </strong>
+                  {itemPrice > 0 && (
+                    <strong className={styles.unitPriceValue}>
+                      {formatCurrency(itemPrice)}
+                    </strong>
+                  )}
                   {Number(item.previousPrice) > 0 && Number(item.previousPrice) !== itemPrice && (
                     <span
                       style={{
@@ -118,9 +120,11 @@ export function ListCart(props) {
                 </div>
 
                 <div className={styles.lineTotalCol}>
-                  <strong className={styles.lineTotalValue}>
-                    {formatCurrency(lineTotal)}
-                  </strong>
+                  {lineTotal > 0 && (
+                    <strong className={styles.lineTotalValue}>
+                      {formatCurrency(lineTotal)}
+                    </strong>
+                  )}
                 </div>
               </div>
             </div>

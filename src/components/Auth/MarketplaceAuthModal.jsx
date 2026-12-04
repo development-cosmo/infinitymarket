@@ -1,7 +1,7 @@
 /**
  * src/components/Auth/MarketplaceAuthModal.jsx
  * Modal de registro de datos de envío y contacto con React Hook Form + Zod.
- * Cumple con la arquitectura UVA Front: validación de esquemas tipados y DANE estricto.
+ * Consume DIVIPOLA oficial desde UVA ERP Backend (geo/?country=CO y geo/?department=XX).
  */
 
 import React, { useState } from "react";
@@ -18,10 +18,10 @@ import {
 } from "reactstrap";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { useQuery } from "@tanstack/react-query";
 import { customerGuestSchema, customerLoginSchema } from "@/utils/validationSchemas";
-import { resolveDaneCode, CITY_DANE_MAP } from "@/utils/daneMap";
+import { marketplaceService } from "@/api/marketplaceService";
 import { useCart } from "@/hooks/useCart";
-import { toast } from "sonner";
 
 export function MarketplaceAuthModal({ isOpen, toggle, onSuccess }) {
   const { login, register } = useCart();
@@ -34,6 +34,8 @@ export function MarketplaceAuthModal({ isOpen, toggle, onSuccess }) {
   const {
     register: formRegister,
     handleSubmit: handleGuestSubmit,
+    watch: watchGuest,
+    setValue: setGuestValue,
     formState: { errors: guestErrors },
     reset: resetGuestForm,
   } = useForm({
@@ -43,11 +45,29 @@ export function MarketplaceAuthModal({ isOpen, toggle, onSuccess }) {
       document: "",
       full_name: "",
       phone: "",
+      department: "",
+      city: "",
       address: "",
-      city: "Bucaramanga",
       email: "",
       notes: "",
     },
+  });
+
+  const selectedDepartment = watchGuest("department");
+
+  // Consultas Geográficas DIVIPOLA (País fijo: Colombia "CO")
+  const { data: departments = [], isLoading: loadingDepartments } = useQuery({
+    queryKey: ["geo", "departments", "CO"],
+    queryFn: () => marketplaceService.getDepartments("CO"),
+    enabled: Boolean(isOpen),
+    staleTime: 1000 * 60 * 60,
+  });
+
+  const { data: cities = [], isLoading: loadingCities } = useQuery({
+    queryKey: ["geo", "cities", selectedDepartment],
+    queryFn: () => marketplaceService.getCities(selectedDepartment),
+    enabled: Boolean(isOpen && selectedDepartment),
+    staleTime: 1000 * 60 * 60,
   });
 
   // Formulario Login con React Hook Form + Zod
@@ -69,11 +89,20 @@ export function MarketplaceAuthModal({ isOpen, toggle, onSuccess }) {
   const onGuestValid = async (data) => {
     setLoading(true);
     try {
-      const { rawCity, normalized, cityCode, deptCode } = resolveDaneCode(data.city);
+      const deptCode = data.department.trim();
+      const cityCode = data.city.trim();
+      const selectedCityObj = cities.find((c) => String(c.code) === String(cityCode));
+      const cityName = selectedCityObj?.name || "";
 
-      const fullAddress = rawCity && !data.address.toLowerCase().includes(normalized)
-        ? `${data.address.trim()}, ${rawCity}`
-        : data.address.trim();
+      const normalizedCity = cityName
+        .toLowerCase()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "");
+
+      const fullAddress =
+        cityName && !data.address.toLowerCase().includes(normalizedCity)
+          ? `${data.address.trim()}, ${cityName}`
+          : data.address.trim();
 
       // Descomponer Nombre y Apellido para el backend ERP
       const cleanFullName = (data.full_name || "").trim();
@@ -95,7 +124,9 @@ export function MarketplaceAuthModal({ isOpen, toggle, onSuccess }) {
         department: deptCode,
         country: "CO",
         password: cleanDoc,
-        notes: `Ciudad: ${rawCity}${data.notes ? ` - ${data.notes.trim()}` : ""}`,
+        notes: `${cityName ? `Municipio: ${cityName}` : ""}${
+          data.notes ? `${cityName ? " - " : ""}${data.notes.trim()}` : ""
+        }`,
       };
 
       let result;
@@ -158,12 +189,11 @@ export function MarketplaceAuthModal({ isOpen, toggle, onSuccess }) {
     }
   };
 
-  const cityOptions = Object.keys(CITY_DANE_MAP).map(
-    (c) => c.charAt(0).toUpperCase() + c.slice(1)
-  );
+  const departmentField = formRegister("department");
 
   return (
     <Modal isOpen={isOpen} toggle={toggle} centered className="auth-modal-90">
+      <style>{`.auth-modal-90 .form-control::placeholder { color: #94a3b8 !important; opacity: 0.45 !important; font-style: italic; }`}</style>
       <ModalHeader toggle={toggle} style={{ borderBottom: "1px solid #dee2e6", padding: "0.65rem 1rem" }}>
         <h5 style={{ margin: 0, fontWeight: 700, fontSize: "1.05rem", color: "rgb(72, 0, 78)" }}>
           {activeTab === "guest" ? "Datos de Envío y Contacto" : "Iniciar Sesión"}
@@ -266,19 +296,58 @@ export function MarketplaceAuthModal({ isOpen, toggle, onSuccess }) {
               )}
             </FormGroup>
 
+            {/* Selectores DIVIPOLA (País fijo: Colombia) */}
             <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "0.5rem" }}>
               <FormGroup style={{ marginBottom: "0.55rem" }}>
+                <Label htmlFor="guest_department" style={{ fontWeight: 600, fontSize: "0.8rem", marginBottom: "0.15rem" }}>
+                  Departamento <span style={{ color: "red" }}>*</span>
+                </Label>
+                <select
+                  id="guest_department"
+                  className={`form-select form-select-sm form-control form-control-sm ${guestErrors.department ? "is-invalid" : ""}`}
+                  disabled={loadingDepartments}
+                  {...departmentField}
+                  onChange={(e) => {
+                    departmentField.onChange(e);
+                    setGuestValue("city", "", { shouldValidate: false });
+                  }}
+                >
+                  <option value="">
+                    {loadingDepartments ? "Cargando..." : "Seleccione departamento"}
+                  </option>
+                  {departments.map((d) => (
+                    <option key={d.code} value={d.code}>
+                      {d.name}
+                    </option>
+                  ))}
+                </select>
+                {guestErrors.department && (
+                  <div style={{ color: "red", fontSize: "0.72rem", marginTop: 2 }}>
+                    {guestErrors.department.message}
+                  </div>
+                )}
+              </FormGroup>
+
+              <FormGroup style={{ marginBottom: "0.55rem" }}>
                 <Label htmlFor="guest_city" style={{ fontWeight: 600, fontSize: "0.8rem", marginBottom: "0.15rem" }}>
-                  Ciudad / Municipio <span style={{ color: "red" }}>*</span>
+                  Municipio <span style={{ color: "red" }}>*</span>
                 </Label>
                 <select
                   id="guest_city"
                   className={`form-select form-select-sm form-control form-control-sm ${guestErrors.city ? "is-invalid" : ""}`}
+                  disabled={!selectedDepartment || loadingCities}
                   {...formRegister("city")}
                 >
-                  {cityOptions.map((c) => (
-                    <option key={c} value={c}>
-                      {c}
+                  <option value="">
+                    {!selectedDepartment
+                      ? "Seleccione departamento primero"
+                      : loadingCities
+                      ? "Cargando municipios..."
+                      : "Seleccione municipio"}
+                  </option>
+                  {cities.map((c) => (
+                    <option key={c.code} value={c.code}>
+                      {c.name}
                     </option>
                   ))}
                 </select>
@@ -288,25 +357,25 @@ export function MarketplaceAuthModal({ isOpen, toggle, onSuccess }) {
                   </div>
                 )}
               </FormGroup>
-
-              <FormGroup style={{ marginBottom: "0.55rem" }}>
-                <Label htmlFor="guest_address" style={{ fontWeight: 600, fontSize: "0.8rem", marginBottom: "0.15rem" }}>
-                  Dirección de Entrega <span style={{ color: "red" }}>*</span>
-                </Label>
-                <input
-                  id="guest_address"
-                  type="text"
-                  className={`form-control form-control-sm ${guestErrors.address ? "is-invalid" : ""}`}
-                  placeholder="Calle 35 # 12-40"
-                  {...formRegister("address")}
-                />
-                {guestErrors.address && (
-                  <div style={{ color: "red", fontSize: "0.72rem", marginTop: 2 }}>
-                    {guestErrors.address.message}
-                  </div>
-                )}
-              </FormGroup>
             </div>
+
+            <FormGroup style={{ marginBottom: "0.55rem" }}>
+              <Label htmlFor="guest_address" style={{ fontWeight: 600, fontSize: "0.8rem", marginBottom: "0.15rem" }}>
+                Dirección de Entrega <span style={{ color: "red" }}>*</span>
+              </Label>
+              <input
+                id="guest_address"
+                type="text"
+                className={`form-control form-control-sm ${guestErrors.address ? "is-invalid" : ""}`}
+                placeholder="Calle 35 # 12-40"
+                {...formRegister("address")}
+              />
+              {guestErrors.address && (
+                <div style={{ color: "red", fontSize: "0.72rem", marginTop: 2 }}>
+                  {guestErrors.address.message}
+                </div>
+              )}
+            </FormGroup>
 
             <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "0.5rem" }}>
               <FormGroup style={{ marginBottom: "0.55rem" }}>

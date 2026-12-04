@@ -49,9 +49,9 @@ export function Footer() {
       </div>
       <div>
         <p className={styles.copyright}>
-          NACIOTEX DISTRIBUIDORA Copyright © {new Date().getFullYear()}. Todos los derechos reservados <br />
+          INFINITYMARKET Copyright © {new Date().getFullYear()}. Todos los derechos reservados <br />
           Desarrollado por: UVASOFT <br />
-          Cel: 324 488 3630 Versión 7.0.0
+          Cel: 324 488 3630 Versión 2.0.0
         </p>
       </div>
     </div>

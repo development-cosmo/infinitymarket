@@ -120,10 +120,12 @@ export function FooterCart({ hideMobileBar = false, onOrderComplete } = {}) {
     <>
       {hasItems && !hideMobileBar && (
         <div className={styles.mobileFloatingBar}>
-          <div className={styles.totalContainer}>
-            <span className={styles.totalLabel}>Total estimado:</span>
-            <strong className={styles.totalAmount}>{formatCurrency(grandTotal)}</strong>
-          </div>
+          {Number(grandTotal || 0) > 0 && (
+            <div className={styles.totalContainer}>
+              <span className={styles.totalLabel}>Total estimado:</span>
+              <strong className={styles.totalAmount}>{formatCurrency(grandTotal)}</strong>
+            </div>
+          )}
           <button
             type="button"
             className={styles.checkoutActionBtn}
