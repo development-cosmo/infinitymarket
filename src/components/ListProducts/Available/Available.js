@@ -227,6 +227,7 @@ export function Available({ product }) {
 
       <QuickOrderModal
         id={id}
+        code={code}
         name={name}
         imageUrl={imageUrl}
         productPrice={productPrice}

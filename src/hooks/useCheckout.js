@@ -131,14 +131,15 @@ export function useCheckout() {
     const cleanPhone = String(targetPhone || "").replace(/\D/g, "");
     if (!cleanPhone) return null;
     const consecutive = orderData?.display_number || orderData?.consecutive || String(orderData?.id || "N/A");
-    const totalFormatted = formatCurrency(orderData?.total || grandTotal);
+    const orderTotal = Number(orderData?.total ?? grandTotal ?? 0);
+    const totalPart = orderTotal > 0 ? ` por un valor total de *${formatCurrency(orderTotal)}*` : " (pendiente de cotización)";
     const clientName = user
       ? `${user.first_name || ""} ${user.last_name || ""}`.trim()
       : "Cliente";
     const doc = user?.id_number || "";
     const addr = orderData?.delivery_address || customAddress || user?.address || "";
 
-    const message = `¡Hola! Acabo de registrar mi pedido en el catálogo web con el consecutivo: *No. ${consecutive}* por un valor total de *${totalFormatted}*.
+    const message = `¡Hola! Acabo de registrar mi pedido en el catálogo web con el consecutivo: *No. ${consecutive}*${totalPart}.
 
 Cliente: *${clientName}* (Doc/NIT: ${doc})
 Dirección de despacho: *${addr}*

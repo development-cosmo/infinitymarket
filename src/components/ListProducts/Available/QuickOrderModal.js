@@ -1,5 +1,8 @@
 import React from "react";
 import { formatCurrency } from "@/utils/formatters";
+import { UVA_CONFIG } from "@/config/uvaConfig";
+import { toast } from "sonner";
+import { BsShare, BsArrowLeft } from "react-icons/bs";
 import {
   Button,
   Modal,
@@ -12,6 +15,7 @@ import {
 
 export function QuickOrderModal({
   id,
+  code,
   name,
   imageUrl,
   productPrice,
@@ -28,6 +32,39 @@ export function QuickOrderModal({
   toggle,
   onConfirm,
 }) {
+  const handleShareProduct = async () => {
+    const productSlug = code || String(id);
+    const shareUrl =
+      typeof window !== "undefined"
+        ? `${window.location.origin}/${encodeURIComponent(productSlug)}`
+        : "";
+    const shareData = {
+      title: `${name} | ${UVA_CONFIG.STORE_NAME}`,
+      text:
+        productPrice > 0
+          ? `Mira este producto en ${UVA_CONFIG.STORE_NAME}: ${name} por ${formatCurrency(productPrice)}`
+          : `Mira este producto en ${UVA_CONFIG.STORE_NAME}: ${name}`,
+      url: shareUrl,
+    };
+
+    if (typeof navigator !== "undefined" && navigator.share) {
+      try {
+        await navigator.share(shareData);
+      } catch (err) {
+        if (err.name !== "AbortError") {
+          console.warn("Error al compartir:", err);
+        }
+      }
+    } else if (typeof navigator !== "undefined" && navigator.clipboard) {
+      try {
+        await navigator.clipboard.writeText(shareUrl);
+        toast.success("¡Enlace del producto copiado al portapapeles!");
+      } catch {
+        toast.info(shareUrl);
+      }
+    }
+  };
+
   return (
     <Modal isOpen={isOpen} toggle={toggle} centered>
       <ModalHeader style={{ fontWeight: 700, justifyContent: "center", textAlign: "center" }}>
@@ -126,21 +163,72 @@ export function QuickOrderModal({
           </div>
         )}
       </ModalBody>
-      <ModalFooter>
-        <Button color="secondary" outline onClick={toggle}>
-          Cancelar
-        </Button>
+      <ModalFooter
+        style={{
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "space-between",
+          gap: "0.5rem",
+        }}
+      >
         <Button
-          onClick={onConfirm}
+          color="secondary"
+          outline
+          onClick={toggle}
           style={{
-            backgroundColor: "#ffd814",
-            borderColor: "#ffd814",
-            color: "#36404b",
-            fontWeight: 700,
+            display: "inline-flex",
+            alignItems: "center",
+            gap: "6px",
+            fontWeight: 600,
           }}
         >
-          Agregar al Carrito
+          <BsArrowLeft size={14} />
+          Volver
         </Button>
+
+        <div
+          style={{
+            display: "inline-flex",
+            alignItems: "stretch",
+            borderRadius: "0.45rem",
+            overflow: "hidden",
+            boxShadow: "0 2px 6px rgba(0, 0, 0, 0.12)",
+          }}
+        >
+          <button
+            type="button"
+            onClick={handleShareProduct}
+            title="Compartir enlace de este producto"
+            aria-label="Compartir"
+            style={{
+              backgroundColor: "#f3c610",
+              border: "none",
+              borderRight: "1px solid rgba(54, 64, 75, 0.18)",
+              color: "#36404b",
+              padding: "0.45rem 0.75rem",
+              display: "inline-flex",
+              alignItems: "center",
+              justifyContent: "center",
+              cursor: "pointer",
+            }}
+          >
+            <BsShare size={15} />
+          </button>
+          <button
+            type="button"
+            onClick={onConfirm}
+            style={{
+              backgroundColor: "#ffd814",
+              border: "none",
+              color: "#36404b",
+              fontWeight: 700,
+              padding: "0.45rem 0.95rem",
+              cursor: "pointer",
+            }}
+          >
+            Agregar al Carrito
+          </button>
+        </div>
       </ModalFooter>
     </Modal>
   );
